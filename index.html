@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>番茄短剧 · 书影联动交互原型</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <style>
+      @keyframes soft-pulse {
+        0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+        50% { transform: scale(1.08); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      }
+      .btn-soft-pulse { animation: soft-pulse 2s infinite; }
+      
+      @keyframes kenburns {
+        0% { transform: scale(1); }
+        100% { transform: scale(1.1); }
+      }
+      .bg-kenburns { animation: kenburns 20s linear infinite alternate; }
+      
+      .text-soft-glow { text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+      
+      /* 模拟纸质质感 */
+      .paper-texture {
+        background-color: #f7f3e9;
+        background-image: url("https://www.transparenttextures.com/patterns/p6.png");
+      }
+    </style>
+  </head>
+  <body class="bg-black select-none">
+    <div id="root" class="w-screen h-screen"></div>
+
+    <script type="text/babel">
+      const { useState, useRef, useEffect } = React;
+
+      function TomatoDramaApp() {
+        const [isOpen, setIsOpen] = useState(false);
+        const [isLoading, setIsLoading] = useState(false);
+        const [view, setView] = useState("video"); 
+        const audioRef = useRef(null);
+
+        // 处理音效交互
+        const playSound = () => {
+          if (audioRef.current) {
+            audioRef.current.currentTime = 0;
+            audioRef.current.play().catch(() => {});
+          }
+        };
+
+        const onReadMore = () => {
+          console.log("商业化指标捕捉：用户点击[阅读全文]，触发DeepLink跳转");
+          setIsLoading(true);
+          setTimeout(() => {
+            setIsLoading(false);
+            setIsOpen(false);
+            setView("novel");
+          }, 1500); // 缩短Loading时间，保持流畅感
+        };
+
+        const renderVideo = () => (
+          <div className="relative w-full h-full overflow-hidden">
+            {/* 背景层：提亮后的西装男主 */}
+            <div className="absolute inset-0 bg-kenburns">
+              <img 
+                src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=2070" 
+                className="w-full h-full object-cover brightness-110"
+              />
+            </div>
+            
+            {/* 渐变遮罩：中心提亮，四周深色 */}
+            <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/80"></div>
+            <div className={`absolute inset-0 bg-black/20 transition-all duration-500 ${isOpen ? 'backdrop-blur-md bg-black/50' : ''}`}></div>
+
+            {/* 左下信息 */}
+            <div className="absolute bottom-10 left-6 text-white text-soft-glow">
+              <h3 className="text-xl font-bold mb-1">@错位时空</h3>
+              <p className="text-sm text-gray-200">第28集 | 即使重来一次，我依然选你...</p>
+            </div>
+
+            {/* 右侧互动栏 */}
+            <div className="absolute right-4 bottom-24 flex flex-col space-y-6 items-center">
+              {['heart', 'comment', 'bookmark', 'share'].map(icon => (
+                <div key={icon} className="flex flex-col items-center">
+                  <div className="w-12 h-12 rounded-full bg-black/20 backdrop-blur-md flex items-center justify-center text-white text-xl border border-white/10">
+                    <i className={`fa-solid fa-${icon}`}></i>
+                  </div>
+                  <span className="text-[10px] text-white mt-1 font-medium text-soft-glow">1.2w</span>
+                </div>
+              ))}
+              
+              <button 
+                onClick={() => { setIsOpen(true); playSound(); }}
+                className="btn-soft-pulse mt-4 bg-emerald-500 text-white px-4 py-2 rounded-full font-bold text-xs shadow-xl border border-emerald-400"
+              >
+                看原著
+              </button>
+            </div>
+
+            {/* 纸质感抽屉弹窗 */}
+            <div 
+              className={`fixed inset-0 z-50 transition-all duration-500 ${isOpen ? 'translate-y-0' : 'translate-y-full'}`}
+              onClick={() => setIsOpen(false)}
+            >
+              <div className="absolute inset-0 bg-black/40"></div>
+              <div 
+                className="absolute bottom-0 w-full h-[55%] paper-texture rounded-t-[2.5rem] p-8 shadow-2xl flex flex-col"
+                onClick={e => e.stopPropagation()}
+              >
+                <div className="w-12 h-1.5 bg-gray-300 rounded-full mx-auto mb-6 opacity-50"></div>
+                <div className="flex justify-between items-start mb-6">
+                  <div>
+                    <p className="text-emerald-600 font-bold text-xs tracking-widest mb-1">番茄小说 · 独家原著</p>
+                    <h2 className="text-2xl font-black text-gray-800">第二十八章 · 意外的重逢</h2>
+                  </div>
+                  <button onClick={() => setIsOpen(false)} className="text-gray-400 text-2xl">✕</button>
+                </div>
+                
+                <div className="flex-1 overflow-y-auto pr-2">
+                  <p className="text-gray-700 leading-relaxed text-lg italic border-l-4 border-emerald-200 pl-4 mb-6">
+                    “剧中他只是冷漠地转身，但在文字的留白处，他的指尖在微微发颤...”
+                  </p>
+                  <p className="text-gray-600 leading-relaxed text-md font-serif">
+                    那是他第一次感到恐惧，仿佛苦苦维系了十年的世界，在这一刻彻底崩塌。他想呼喊她的名字，嗓子却像被砂纸磨过，发不出半点声音。
+                  </p>
+                </div>
+
+                <button 
+                  onClick={onReadMore}
+                  className="w-full bg-gray-900 text-white py-4 rounded-2xl font-bold text-lg shadow-lg hover:bg-emerald-600 transition-colors mt-4"
+                >
+                  阅读原著全文
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+
+        const renderNovel = () => (
+          <div className="w-full h-full paper-texture p-8 flex flex-col animate-in fade-in duration-700">
+            <button 
+              onClick={() => { setView("video"); playSound(); }}
+              className="flex items-center space-x-2 text-emerald-700 font-bold mb-10"
+            >
+              <i className="fa-solid fa-chevron-left"></i>
+              <span>返回短剧</span>
+            </button>
+            <h1 className="text-3xl font-black text-gray-900 mb-6">第二十八章 · 意外的重逢</h1>
+            <div className="space-y-6 text-gray-800 text-lg leading-loose font-serif">
+              <p>正如剧中所见，他的背影孤傲如冰山。但在文字的世界里，那一刻的心理活动却是如海啸般剧烈。</p>
+              <p>他曾以为自己可以掌控一切，直到她在那个雪夜出现。所有的理智都在瞬间土崩瓦解，只剩下胸腔里那颗失控的心在疯狂跳动...</p>
+              <p className="text-gray-400 text-sm text-center py-10">—— 更多精彩内容请在番茄小说查看 ——</p>
+            </div>
+          </div>
+        );
+
+        return (
+          <div className="w-full h-full max-w-[450px] mx-auto shadow-2xl relative">
+            <audio ref={audioRef} src="https://assets.mixkit.co/active_storage/sfx/1109/1109-preview.mp3" />
+            {view === "video" ? renderVideo() : renderNovel()}
+            
+            {isLoading && (
+              <div className="fixed inset-0 z-[100] bg-black/90 flex flex-col items-center justify-center text-white">
+                <div className="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+                <p className="text-emerald-500 font-bold tracking-widest">跳转中...</p>
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<TomatoDramaApp />);
+    </script>
+  </body>
+</html>
